@@ -14,6 +14,7 @@ import pandas as pd
 
 RAW_DIR = Path("data/raw/elliptic/elliptic_bitcoin_dataset")
 BRONZE_DIR = Path("data/bronze/elliptic")
+WAREHOUSE_DIR = Path("data/warehouse")  # for dbt; DuckDB will not create it
 
 # --- Column names ---
 
@@ -69,6 +70,7 @@ def main():
     convert("edges", "elliptic_txs_edgelist.csv", EDGES_COLUMNS, True)
     convert("features", "elliptic_txs_features.csv", FEATURES_COLUMNS, False)
     check()
+    WAREHOUSE_DIR.mkdir(parents=True, exist_ok=True)
 
 
 if __name__ == "__main__":

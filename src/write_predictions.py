@@ -2,6 +2,7 @@
 
 import os
 import tempfile
+from pathlib import Path
 
 import mlflow
 import psycopg
@@ -14,6 +15,7 @@ from train import MODELS
 
 FIRST_TEST_STEP = 35
 LAST_TEST_STEP = 49
+SCHEMA_FILES = (Path("sql/schema.sql"), Path("sql/alerts.sql"))
 
 
 def connect():
@@ -82,6 +84,13 @@ def write_run(conn, run, data):
 STALE_TABLES = ("predictions", "metrics_by_time_step", "alerts")
 
 
+def apply_schema(conn):
+    """Create the tables and indexes if missing (the SQL files are idempotent)."""
+    with conn.transaction():
+        for path in SCHEMA_FILES:
+            conn.execute(path.read_text())
+
+
 def remove_stale(conn, run_ids):
     """Delete rows of runs that no longer exist in MLflow; count per table."""
     removed = {}
@@ -101,6 +110,7 @@ def main():
     if not runs:
         raise SystemExit("no MLflow runs found; refusing to clean the database")
     with connect() as conn:
+        apply_schema(conn)
         removed = remove_stale(conn, [run.info.run_id for run in runs])
         print("removed stale rows:", ", ".join(f"{t} {n}" for t, n in removed.items()))
         for run in sorted(runs, key=lambda r: r.info.run_name):
