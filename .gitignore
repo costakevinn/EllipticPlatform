@@ -27,3 +27,6 @@ estado-projeto/
 # Misc
 *.log
 .DS_Store
+
+# Personal work notes, not part of the repository
+STATUS.md
